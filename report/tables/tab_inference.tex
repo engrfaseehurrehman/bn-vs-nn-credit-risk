@@ -1,0 +1,18 @@
+\begin{tabular}{lcccc}
+\toprule
+Method & MAE ($N$=$10^3$) & MAE ($N$=$10^4$) & Accept./ESS & ms ($N$=$10^4$) \\
+\midrule
+\multicolumn{5}{l}{\emph{Evidence: partial (2 attributes)} -- exact VE: 0.5 ms/query} \\
+\quad Rejection sampling & 0.0237 & 0.0063 & 24.35\% & 5.4 \\
+\quad Likelihood weighting & 0.0027 & 0.0013 & ESS 8489 & 4.8 \\
+\quad Gibbs sampling & 0.0134 & 0.0033 & -- & 406.8 \\
+\multicolumn{5}{l}{\emph{Evidence: partial (6 attributes)} -- exact VE: 0.7 ms/query} \\
+\quad Rejection sampling & 0.1456 & 0.0479 & 0.75\% & 5.5 \\
+\quad Likelihood weighting & 0.0035 & 0.0012 & ESS 7862 & 3.9 \\
+\quad Gibbs sampling & 0.0061 & 0.0019 & -- & 217.4 \\
+\multicolumn{5}{l}{\emph{Evidence: full (11 attributes)} -- exact VE: 0.8 ms/query} \\
+\quad Rejection sampling & 0.2781 & 0.1804 & 0.05\% & 5.3 \\
+\quad Likelihood weighting & 0.0116 & 0.0025 & ESS 8130 & 2.2 \\
+\quad Gibbs sampling & 0.0084 & 0.0019 & -- & 87.3 \\
+\bottomrule
+\end{tabular}

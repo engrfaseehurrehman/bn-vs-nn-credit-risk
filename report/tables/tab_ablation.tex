@@ -1,0 +1,12 @@
+\begin{tabular}{lcccccc}
+\toprule
+Structure & \#Param. & $|$MB$|$ & AUC & Cost & Brier & best AUC (ESS) \\
+\midrule
+Expert (final) & 84 & 8.0 & 0.764 & 0.638 & 0.157 & 0.768 (50) \\
+Expert, decision as effect of profile (first design) & 102 & 8.0 & 0.752 & 0.649 & 0.163 & 0.758 (50) \\
+Expert without attribute-attribute edges & 35 & 7.0 & 0.786 & 0.623 & 0.149 & 0.786 (1) \\
+Naive Bayes (all 11 attributes) & 43 & 11.0 & 0.773 & 0.649 & 0.152 & 0.774 (20) \\
+TAN & 135 & 11.0 & 0.739 & 0.680 & 0.170 & 0.749 (50) \\
+Hill Climbing + BIC & 52 & 1.5 & 0.720 & 0.676 & 0.153 & 0.720 (1) \\
+\bottomrule
+\end{tabular}

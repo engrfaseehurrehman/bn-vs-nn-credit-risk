@@ -1,0 +1,535 @@
+\documentclass{article}
+
+% NeurIPS 2025 style, "preprint" option: shows the author and removes line numbers.
+\usepackage[preprint]{neurips_2025}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{placeins}
+\setlist{nosep,leftmargin=*}
+
+% figures are produced by run_experiments.py into ../figures
+\graphicspath{{../figures/}{figures/}}
+\captionsetup{font=small,skip=4pt}
+\newcommand{\rqtag}[1]{\textbf{RQ#1}}
+\input{tables/missing_ranking}
+
+% footer text of the preprint option
+\makeatletter
+\renewcommand{\@noticestring}{Artificial Intelligence Fundamentals -- Course Project, Universit\`a di Pisa, A.Y.~2026/27.}
+\makeatother
+
+\title{Bayesian Networks vs.\ Neural Networks for Credit Risk Assessment:\\
+A Comparative Study of Interpretability and Performance}
+
+\author{%
+  Faseeh Ur Rehman \\
+  MSc in Computer Science, Universit\`a di Pisa \\
+  Matricola 741600 \\
+  \texttt{f.rehman9@studenti.unipi.it} \\
+  \textbf{Code:} \url{https://github.com/engrfaseehurrehman/bn-vs-nn-credit-risk}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+When a bank decides whether to approve a loan, the decision should be both accurate and
+explainable. In this project we compare two approaches: \emph{Bayesian networks} (BNs), which
+represent relationships between variables as a graph and reason with probabilities, and a
+\emph{neural network} (MLP) that we implement from scratch. We use the Loan Prediction dataset
+(614 applications, 11 attributes, with missing values) and an assumed 5:1 cost for wrong
+decisions. Four BN structures -- hand-designed, Hill Climbing + BIC, naive Bayes and TAN --
+are compared with the MLP and logistic regression on identical cross-validation splits.
+Main findings: (1) BNs are as accurate as the MLP (no significant difference); (2) BN
+explanations from exact inference match SHAP values (median $\rho=0.96$) and can be traced
+to individual probability-table entries; (3) when attributes are missing, BNs handle the
+uncertainty gracefully, while the imputing MLP becomes much more costly.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Banks use statistical models to decide who gets a loan. At the same time, regulators
+increasingly require that these decisions can be explained to the applicant. This creates a
+challenge: neural networks often predict well, but they are ``black boxes'' -- we cannot
+directly see how they reach a decision \cite{rudin2019stop}. Bayesian networks
+\cite{pearl1988probabilistic} take a different approach: they encode the probabilistic
+relationships between variables in a directed graph. They can answer probability queries by
+inference and handle missing information naturally (by marginalisation), but they may be less
+accurate.
+
+This project puts both approaches side by side on a loan-approval problem. We use a dataset
+where every attribute (income, credit history, loan amount, etc.)\ is easy to understand, so
+that we can inspect and compare the explanations directly. We ask three research questions:
+\begin{itemize}
+\item \rqtag{1} -- \emph{Performance}: how do BNs compare with an MLP in accuracy, AUC,
+  cost and calibration?
+\item \rqtag{2} -- \emph{Interpretability}: how do BN explanations (from inference) compare
+  with post-hoc explanations (SHAP, permutation importance) of the MLP?
+\item \rqtag{3} -- \emph{Data efficiency and missing data}: how do the models behave with
+  fewer training examples or when some attributes are unavailable?
+\end{itemize}
+\textbf{Contributions.} (i) A reproducible comparison of four BN structures, an MLP and
+logistic regression on identical splits, with cost-sensitive decisions and significance tests;
+(ii) a structure and prior-strength ablation; (iii) exact vs.\ approximate inference with
+three samplers implemented from scratch; (iv) an agreement analysis between BN explanations
+and SHAP; (v) data-efficiency and missing-attribute experiments.
+
+%=====================================================================
+\section{Related work}
+%=====================================================================
+\textbf{Credit scoring.} Large benchmarks \cite{baesens2003benchmarking,lessmann2015benchmarking}
+show that logistic regression is a strong baseline for credit scoring and more complex models
+give only modest improvements; \citet{west2000neural} found similar accuracy for neural networks
+and logistic regression \cite[see also][]{hand1997statistical}. The Statlog German Credit
+benchmark \cite{hofmann1994german} defines a 5:1 cost matrix; with calibrated probabilities the
+optimal decision is a threshold on the posterior \cite{elkan2001foundations}.
+
+\textbf{Bayesian network classifiers.} \citet{friedman1997bnc} showed that BNs learned with
+score-based methods (like BIC \cite{schwarz1978bic}) sometimes classify worse than naive Bayes,
+because the score optimises the joint distribution rather than $P(\text{class}\mid\mathbf{x})$,
+and proposed TAN as a remedy; \citet{domingos1997optimality} explain why naive Bayes works
+surprisingly well. Structure learning is NP-hard \cite{chickering1996np}, so greedy search
+(Hill Climbing) is standard \cite{heckerman1995learning,koller2009pgm}.
+
+\textbf{Inference and missing data.} Exact inference with Variable Elimination
+\cite{zhang1994simple} and approximate methods -- rejection sampling, likelihood weighting
+\cite{fung1990weighing}, Gibbs sampling \cite{geman1984stochastic} -- are described in
+\cite{russell2021aima}. Marginalising unobserved variables is the principled way to handle
+missing data, as opposed to single imputation which ignores the uncertainty
+\cite{little2019statistical}.
+
+\textbf{Explanation methods.} BN explanation methods (evidence analysis, MAP queries) are
+reviewed by \citet{lacave2002review}; for black-box models, SHAP \cite{lundberg2017shap} and
+permutation importance \cite{breiman2001random,fisher2019all} are the standard post-hoc tools
+\cite[on calibration see][]{niculescu2005predicting,guo2017calibration}.
+
+%=====================================================================
+\section{Methodology}
+%=====================================================================
+\subsection{Dataset, decision rule and evaluation}
+We use the Loan Prediction dataset \cite{av2016loan}, a public practice problem with 614
+home-loan applications (422 approved, 192 rejected). Each applicant is described by 11
+attributes: gender, marital status, number of dependents, education, self-employment, applicant
+and co-applicant income, loan amount, loan term, credit history (meets the lender's guidelines
+or not) and property area (urban/semi-urban/rural). 134 applications (22\%) have at least one
+missing value. We keep them: BNs marginalise the gaps, the neural models impute them. The
+positive class is \emph{rejected}.
+
+Following the Statlog credit benchmark \cite{hofmann1994german}, we assume that approving a
+risky applicant costs 5 and rejecting a good one costs 1. A rational decision maker then
+predicts \emph{rejected} when $P(\text{rej}\mid\mathbf{x}) > 1/6$, the Bayes-optimal threshold
+for these costs. We use this threshold for the cost metric and report accuracy/F1 at $0.5$.
+For reference, rejecting everybody costs $0.687$ per applicant and approving everybody $1.56$.
+
+All models are trained and tested on the \emph{same} 15 splits (stratified 5-fold CV repeated
+3 times, about 491 training / 123 test applicants per split). Statistical differences are tested
+with the corrected resampled $t$-test \cite{nadeau2003inference}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.76\linewidth]{fig_structures}
+  \caption{(a) Hand-designed network. (b) Hill Climbing + BIC learned on all 614
+  applications. Blue nodes form the Markov blanket of the decision. BIC keeps only credit
+  history and property area in the blanket.}
+  \label{fig:structures}
+\end{figure}
+
+\subsection{Approach A: Bayesian networks}
+\textbf{Discretisation.} Numeric attributes are binned into readable states near their
+quartiles (e.g.\ loan amount: $\leq$100k / 101--130k / 131--170k / $>$170k). Missing values
+stay missing.
+
+\textbf{Structures} (Fig.~\ref{fig:structures}).
+\emph{Expert-BN}: hand-designed, treating the \emph{Decision} as a latent creditworthiness
+variable with 7 children (the most informative attributes) and 7 domain-motivated edges between
+attributes (e.g.\ married $\rightarrow$ co-applicant income, since a spouse is often the
+co-applicant). The protected attribute \emph{gender} is placed outside the Markov blanket of
+the decision, so it cannot influence predictions once marital status is known (a unit test
+verifies this).
+\emph{HC-BN}: learned on each training fold by Hill Climbing with the BIC score (greedy search
+over DAGs with add/delete/reverse moves).
+\emph{Naive Bayes}: all 11 attributes are conditionally independent given the decision.
+\emph{TAN} \cite{friedman1997bnc}: like naive Bayes, but each attribute can also depend on one
+other attribute (chosen by class-conditional mutual information).
+
+\textbf{Parameters.} CPTs are estimated with a BDeu Dirichlet prior (equivalent sample size
+5) \cite{heckerman1995learning}.
+
+\textbf{Inference.} Predictions are the posterior $P(\text{rejected}\mid\mathbf{e})$ computed
+by exact Variable Elimination (VE, using pgmpy \cite{ankan2015pgmpy}). We also implement
+rejection sampling, likelihood weighting and Gibbs sampling from scratch and compare their
+accuracy with VE. Missing attributes are simply summed out by VE.
+
+\textbf{Explanations.} For each observed attribute, the \emph{evidence impact} measures
+how much the log-odds of rejection change when that attribute is removed from the evidence --
+computed exactly by VE. We also compute mutual information between each attribute and the
+decision, and MAP queries for the most probable profile of a rejected/approved applicant.
+
+\subsection{Approach B: a neural network from scratch}
+To make every step transparent, we implement the neural network ourselves in NumPy (about 100
+lines, \texttt{simple\_mlp.py}; Fig.~\ref{fig:mlp}a).
+
+\textbf{Input.} Each applicant becomes a vector of 21 numbers: log-transformed incomes and
+loan amount (standardised), plus one-hot codes for categorical attributes. Missing values are
+imputed with the training median/mode.
+
+\textbf{Hidden layer.} $H$ neurons compute $\mathbf{h}=\max(0,\mathbf{x}W_1+\mathbf{b}_1)$
+(ReLU): each neuron is a weighted sum of the inputs, kept only if positive. This lets the
+network learn non-linear patterns like ``large loan \emph{and} low income.''
+
+\textbf{Output.} A single sigmoid neuron produces $P(\text{rejected})$. Without the hidden
+layer, this reduces to logistic regression.
+
+\textbf{Training.} We minimise the cross-entropy loss (with weight-decay regularisation) by
+gradient descent. Each epoch: (i) a forward pass computes predictions, (ii) back-propagation
+computes all gradients, (iii) weights are updated. Early stopping on 15\% held-out data
+prevents over-fitting (Fig.~\ref{fig:mlp}b). Unit tests verify the gradients against numerical
+derivatives and check that the network can learn XOR (which no linear model can).
+$H\in\{4,8,16\}$ and the regularisation strength are chosen per fold by inner 3-fold CV.
+Logistic regression (scikit-learn \cite{pedregosa2011scikit}) serves as a linear baseline.
+Post-hoc explanations use SHAP \cite{lundberg2017shap} and permutation importance.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\linewidth]{fig_mlp}
+  \caption{The neural network of Approach B. (a) Architecture with the weights learned on one
+  training split (only 9 of the 21 inputs drawn). (b) Training by gradient descent: the loss on
+  the training applicants and on the 15\% held-out applicants; the weights of the best
+  validation epoch are kept (early stopping).}
+  \label{fig:mlp}
+\end{figure}
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+
+\begin{table}[t]
+  \caption{\rqtag{1}: performance over 15 CV splits (mean\,$\pm$\,std). Cost = average cost per
+  applicant at the Bayes-optimal threshold $1/6$; Cost@0.5 uses the conventional threshold.
+  Best value per column in bold.}
+  \label{tab:performance}
+  \centering\small
+  \setlength{\tabcolsep}{3pt}
+  \resizebox{\linewidth}{!}{\input{tables/tab_performance}}
+\end{table}
+
+\subsection{RQ1: predictive performance, cost and calibration}
+Table~\ref{tab:performance} shows the results. \textbf{The BNs are as accurate as the MLP.}
+Naive Bayes, the expert BN, the MLP and logistic regression all achieve AUC values between
+$0.759$ and $0.773$, and no pairwise difference is statistically significant ($p\geq0.30$;
+Table~\ref{tab:significance} in App.~\ref{app:additional}). The expert BN has the lowest cost
+($0.638$). All models reach about 80\% accuracy, mainly because one attribute dominates: 92\%
+of applicants whose credit history does not meet the guidelines are rejected.
+
+\textbf{The decision threshold matters more than the model.} Switching from $t=0.5$ to the
+Bayes-optimal $t^*=1/6$ reduces the cost of every model by 24--29\%, while the gap between the
+best and worst model is only $0.042$. Fig.~\ref{fig:calib}b--c show how the optimal cost
+depends on the assumed cost ratio.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_calibration_cost}
+  \caption{(a) Reliability diagram (pooled out-of-fold predictions). (b) Cost per applicant as
+  a function of the decision threshold under 5:1 costs; the dotted line marks $t^*=1/6$.
+  (c) Saving with respect to the best trivial policy (reject all / approve all) when each model
+  uses the Bayes-optimal threshold $1/(1+r)$ for cost ratio $r$.}
+  \label{fig:calib}
+\end{figure}
+
+\textbf{Ablation} (Table~\ref{tab:ablation}, App.~\ref{app:additional}). Removing the
+attribute--attribute edges from the expert network raises its AUC from $0.764$ to $0.786$, the
+best of the whole study, with only 35 parameters and no protected attribute. The expert's
+choice of \emph{which} attributes matter is good, but the extra edges split the data into thin
+CPT cells that are estimated noisily from few examples. Hill Climbing with BIC has a different
+problem: it learns attribute--attribute relations well but puts only about 1.5 attributes in
+the Markov blanket of the decision (credit history in every fold, property area in only 4 of
+15), the failure mode described by \citet{friedman1997bnc}.
+
+\subsection{Exact vs.\ approximate inference}
+VE answers a query in under 1\,ms (Table~\ref{tab:inference}, Fig.~\ref{fig:inference}).
+Rejection sampling keeps only 0.05\% of samples when all 11 attributes are observed; likelihood
+weighting and Gibbs sampling converge at the expected $O(1/\sqrt{N})$ rate. Since exact
+inference is fast and error-free here, we use VE throughout.
+
+\subsection{RQ2: interpretability}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig_importance}
+  \caption{\rqtag{2}: (a) global attribute importance from BN-native measures (model-implied
+  mutual information, mean $|$evidence impact$|$) and post-hoc measures (mean $|$SHAP$|$,
+  permutation importance) for the expert BN, the MLP and logistic regression (one 80/20
+  split). (b) Spearman correlation between the resulting rankings.}
+  \label{fig:importance}
+\end{figure}
+
+\textbf{Global explanations} (Fig.~\ref{fig:importance}). Every method, for every model, ranks
+\emph{credit history} as the most important attribute. This makes sense: applicants with a poor
+credit history have $P(\text{rej})=0.91$, against $0.21$ for a good one. The BN's native
+explanation method (evidence impact, computed with 12 exact VE queries per applicant) ranks the
+attributes like SHAP applied to the same network ($\rho=0.94$), but is much cheaper. Beyond
+credit history, the models disagree on the ordering: the expert BN relies next on loan amount
+and co-applicant income, while the MLP and logistic regression rely on property area and
+marital status. The BN also makes its treatment of gender explicit:
+$P(\text{rej}\mid\text{married, male})=P(\text{rej}\mid\text{married, female})=0.28$ -- once
+marital status is known, gender has no effect.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.94\linewidth]{fig_cases}
+  \caption{\rqtag{2} case studies: the seven attributes with the largest attributions for
+  three test applicants. BN: evidence impact (log-odds change when the evidence is retracted).
+  MLP: SHAP value (log-odds). A: most confidently and correctly rejected; B: most confidently
+  and correctly approved; C: largest disagreement among applicants whose decision at $t^*$
+  differs between the two models.}
+  \label{fig:cases}
+\end{figure}
+
+\textbf{Local explanations} (Fig.~\ref{fig:cases}, Table~\ref{tab:local}). Over 123 test
+applicants, the BN's evidence impact agrees almost perfectly with its own SHAP values (median
+$\rho=0.96$), confirming the native explanation is faithful. The MLP and logistic regression
+explain nearly every applicant the same way ($\rho=0.95$): with only a few hundred examples,
+the network learns an almost linear rule.
+
+Case C shows a key advantage of BN transparency. A truly approved applicant is rejected by the
+BN ($P=0.80$) because the loan term and amount fall into a CPT cell estimated from only 3
+training examples (all rejected). The BN explanation shows exactly which probability-table
+entry is responsible, letting an analyst judge how much to trust the decision. SHAP values
+cannot trace a decision back to specific training examples like this.
+
+\subsection{RQ3: data efficiency and missing information}
+\textbf{Fewer training examples} (Table~\ref{tab:dataeff}, Fig.~\ref{fig:dataeff},
+App.~\ref{app:additional}). With only 49 training applicants, all models except TAN are still
+useful (AUC $\approx0.69$--$0.70$). TAN becomes overconfident with little data (log-loss
+$1.05$, cost $0.88$ -- worse than rejecting everyone).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.94\linewidth]{fig_missing}
+  \caption{\rqtag{3}b: attributes hidden at prediction time. (a,b) $k$ of the 11 attributes
+  hidden per applicant at random (5 folds $\times$ 3 masks); (c) the $j$ attributes with the
+  highest mutual information with the decision hidden for all applicants. BNs marginalise hidden
+  attributes; LogReg/MLP impute median/mode. ``Expert-BN (imputed)'' is the same network fed with
+  mode-imputed data.}
+  \label{fig:missing}
+\end{figure}
+
+\textbf{Missing attributes} (Fig.~\ref{fig:missing}, Table~\ref{tab:missing}). This is where
+the two approaches differ most. When attributes are hidden at prediction time:
+\begin{itemize}
+\item \textbf{BNs} handle missing information by marginalisation -- they sum over all possible
+  values of the unobserved attribute, weighted by their probability. With little evidence the
+  BN returns a posterior close to the prior ($P(\text{rej})=0.32>1/6$) and therefore rejects
+  cautiously. Its cost stays near the ``reject everyone'' level ($\leq0.71$ for the expert BN).
+\item \textbf{MLP and logistic regression} replace missing values with the training
+  median/mode. This makes every applicant look ``typical'' -- a missing credit history becomes
+  ``good'' -- so risky applicants are wrongly approved. With 10 of 11 attributes hidden, the
+  MLP's cost reaches $1.45$ per applicant, far above ``reject everyone'' ($0.687$).
+\end{itemize}
+The same expert BN fed with mode-imputed data (instead of marginalisation) also becomes costly
+($1.42$ at $k=10$), confirming that the advantage comes from the \emph{inference method}, not
+the network structure \cite{russell2021aima,little2019statistical}.
+
+On the 134 applications with a genuinely missing attribute, BNs do not lose accuracy, while the
+MLP's cost rises from $0.63$ to $0.73$ (Table~\ref{tab:native}, App.~\ref{app:additional}).
+
+\textbf{Computational cost} (Table~\ref{tab:compute}): every model trains in under 1.5\,s
+per fold.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+\rqtag{1}: On this small loan dataset, BNs are as accurate as the MLP and logistic regression.
+The hand-designed BN has the lowest cost and, without its attribute--attribute edges, achieves
+the best AUC -- while excluding the protected attribute by design. Choosing the right decision
+threshold (from decision theory) reduces cost by 24--29\%, more than the choice of model.
+
+\rqtag{2}: BN explanations come from exact inference, are faithful ($\rho=0.96$ agreement with
+SHAP on the same network), and can be traced to specific probability-table entries -- and
+hence to the training examples behind a decision. All models agree that credit history
+dominates; the MLP explains itself almost like logistic regression.
+
+\rqtag{3}: Every model except TAN learns a useful rule from just 49 examples. When attributes
+are missing, BNs fall back to cautious decisions through marginalisation, while imputing models
+become much more costly.
+
+\textbf{Limitations.} The dataset is small, its labels are past lending decisions rather than
+observed defaults, and the 5:1 costs are assumed. Future work could explore discriminative BN
+parameter learning, constrained structure learning and larger datasets.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+%=====================================================================
+\raggedbottom
+\appendix
+\section{Team contributions}
+This is a single-member project: Faseeh Ur Rehman designed the study, implemented all the
+code (data pipeline, Bayesian networks, sampling algorithms, neural models, experiments),
+ran the experiments and wrote the report and the presentation.
+
+\section{Full experimental setup}\label{app:setup}
+\textbf{Software.} Python 3.14, pgmpy 1.1.2, scikit-learn 1.9.1, shap 0.54.1, numpy 2.5,
+pandas 3.1. All random seeds are fixed (\texttt{SEED=42}). \texttt{python run\_experiments.py}
+regenerates every result, figure and table of this report (about 10 minutes on a laptop CPU);
+\texttt{pytest} runs 14 correctness tests. The dataset file ships with the repository.
+\textbf{Bayesian networks.} BDeu prior with ESS $=5$; Hill Climbing with the BIC score, tabu
+list of length 100, no in-degree limit, starting from the empty graph, learned on the complete
+rows of the training fold (about 384); TAN rooted at the credit history.
+\textbf{MLP.} Own NumPy implementation (\texttt{src/creditbn/simple\_mlp.py}): He
+initialisation, full-batch gradient descent with learning rate $0.1$, at most 3000 epochs, early
+stopping with patience 200 on a stratified 15\% validation split. Inner CV selected $H=16$ in 8
+folds, $H=4$ in 5 and $H=8$ in 2, and $\lambda=10^{-3}$ in 8 folds ($10^{-2}$ in 7). Logistic
+regression selected $C=0.3$ in 11 of 15 folds.
+\textbf{Data-efficiency study.} The training fold is subsampled (stratified) to 10, 25, 50 and
+100\% (49--491 applicants), 3 subsamples per fraction, 5 outer folds; the MLP uses a reduced
+grid ($H=8$, $\lambda\in\{10^{-2},10^{-1},1\}$).
+\textbf{Missing-information study.} Models are trained on the training fold as it is (with its
+native gaps). At test time either $k\in\{0,1,\dots,10\}$ attributes per applicant are hidden
+uniformly at random (MCAR, 3 random masks), or the $j$ attributes with the highest empirical
+mutual information with the decision on the training fold are hidden for everyone. BNs marginalise hidden attributes by VE; the
+MLP and logistic regression impute the training median/mode inside their pipeline. As an
+ablation, the expert BN is also evaluated with the same mode imputation.
+\textbf{Interpretability study.} One stratified 80/20 split (491/123); SHAP values and
+evidence impact for all 123 test applicants; permutation importance on the test set (20
+repetitions). Test AUC on this split: Expert-BN $0.69$, HC-BN $0.71$, MLP $0.73$, LogReg
+$0.75$.
+
+\section{Additional results}\label{app:additional}
+This appendix collects the detailed results behind Sections~4.1--4.4, in the order in which
+they are discussed in the main text.
+
+\subsection{Performance: per-model spread, significance and compute}
+Figure~\ref{fig:performance} shows the spread of AUC, cost and Brier score over the 15 CV
+splits. The corrected $t$-tests (Table~\ref{tab:significance}) find no significant AUC or cost
+difference between any model and the MLP or logistic regression; all models train in under
+1.5\,s per fold (Table~\ref{tab:compute}).
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{fig_performance}
+  \caption{AUC, cost and Brier score per model (mean $\pm$ std over 15 CV splits).}
+  \label{fig:performance}
+\end{figure}
+\begin{table}[H]
+  \caption{Corrected resampled $t$-test \cite{nadeau2003inference} over the 15 splits:
+  difference of means (row model minus reference) and $p$-value; $^{*}$: $p<0.05$.}
+  \label{tab:significance}
+  \centering\small
+  \input{tables/tab_significance}
+\end{table}
+\begin{table}[H]
+  \caption{Computational cost (mean over 15 folds). Train time includes structure learning
+  (BN) or the hyper-parameter grid search (MLP, LogReg). VE: exact Variable Elimination query.}
+  \label{tab:compute}
+  \centering\small
+  \input{tables/tab_compute}
+\end{table}
+
+\subsection{Ablation of the Bayesian-network structure}
+Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} vary the structure of the network and
+the strength of the BDeu prior (Sec.~4.1). Removing the attribute--attribute edges of the
+expert network gives the best AUC for every prior strength; a stronger prior helps the
+structures with many parameters (TAN, expert) but does not close the gap.
+\begin{table}[H]
+  \caption{Ablation of the BN structure (ESS $=5$, 15 CV splits). $|$MB$|$: size of the
+  Markov blanket of the decision. Last column: best AUC over ESS $\in\{1,5,20,50\}$.}
+  \label{tab:ablation}
+  \centering\small
+  \resizebox{0.95\linewidth}{!}{\input{tables/tab_ablation}}
+\end{table}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.46\linewidth]{fig_ablation}
+  \caption{Effect of the BDeu prior strength on the AUC of each BN structure.}
+  \label{fig:ablation}
+\end{figure}
+
+\subsection{Exact vs.\ approximate inference}
+Figure~\ref{fig:inference} and Table~\ref{tab:inference} compare the three sampling
+algorithms with exact Variable Elimination on the expert network (Sec.~4.2). Rejection
+sampling degrades sharply as more attributes are observed, because the probability of the
+evidence becomes tiny; likelihood weighting and Gibbs sampling follow the $1/\sqrt{N}$ rate.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_inference}
+  \caption{Error of approximate inference vs.\ number of samples (log--log). The dotted line
+  shows the $1/\sqrt{N}$ Monte Carlo rate.}
+  \label{fig:inference}
+\end{figure}
+\begin{table}[H]
+  \caption{Exact vs.\ approximate inference on the expert network: mean absolute error of
+  $P(\text{rej}\mid\mathbf{e})$ with respect to VE (30 applicants $\times$ 3 seeds).
+  Rejection-sampling errors are averaged only over runs that accepted at least one sample.}
+  \label{tab:inference}
+  \centering\small
+  \input{tables/tab_inference}
+\end{table}
+
+\subsection{Interpretability: per-applicant agreement}
+Table~\ref{tab:local} reports, for 123 test applicants, how similar the attribution vectors of
+two explanation methods are (Sec.~4.3). The BN's own two explanations agree almost perfectly,
+and so do the MLP and logistic regression; the agreement between the BN and the additive
+models is moderate.
+\begin{table}[H]
+  \caption{\rqtag{2}: per-applicant agreement between attribution vectors (123 test
+  applicants): Spearman correlation, overlap of the top-3 attributes (by absolute value), and
+  agreement of the sign of the first method's top-3 attributes.}
+  \label{tab:local}
+  \centering\small
+  \input{tables/tab_local_agreement}
+\end{table}
+
+\subsection{Data efficiency}
+Figure~\ref{fig:dataeff} and Table~\ref{tab:dataeff} show the models trained on 10--100\% of
+each training fold (Sec.~4.4). All models except TAN reach an AUC of about $0.69$--$0.70$ with
+49 applicants; TAN is over-confident with little data, as its log-loss shows.
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig_data_efficiency}
+  \caption{\rqtag{3}a: training on 10--100\% of each training fold (49--491 applicants; 5 folds
+  $\times$ 3 subsamples).}
+  \label{fig:dataeff}
+\end{figure}
+\begin{table}[H]
+  \caption{\rqtag{3}a: AUC and cost per applicant vs.\ fraction of the training fold used.}
+  \label{tab:dataeff}
+  \centering\small
+  \input{tables/tab_data_efficiency}
+\end{table}
+
+\subsection{Missing information}
+Table~\ref{tab:native} compares each model on the applications that have a genuinely missing
+attribute with those that are complete; Table~\ref{tab:missing} gives the AUC values behind
+Fig.~\ref{fig:missing} (Sec.~4.4).
+\begin{table}[H]
+  \caption{\rqtag{3}: native missing values. Out-of-fold AUC and cost (averaged over the 3 CV
+  repeats) on the applications with and without a missing attribute.}
+  \label{tab:native}
+  \centering\small
+  \input{tables/tab_native_missing}
+\end{table}
+\begin{table}[H]
+  \caption{\rqtag{3}b: AUC with attributes hidden at prediction time. Random: $k$ attributes
+  per applicant (MCAR). Targeted: the top-$j$ attributes by mutual information with the decision
+  (\missingranking, \dots) hidden for everyone.}
+  \label{tab:missing}
+  \centering\small
+  \input{tables/tab_missing}
+\end{table}
+
+\end{document}

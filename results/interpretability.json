@@ -1,0 +1,716 @@
+{
+  "global": {
+    "Expert-BN | mutual information": {
+      "gender": 0.0011566220743504906,
+      "married": 0.009244717380196478,
+      "dependents": 0.0015444706967716812,
+      "education": 0.0049480450009658505,
+      "self_employed": -1.61799099246365e-16,
+      "applicant_income": 0.00015256340746907658,
+      "coapplicant_income": 0.01814312969830805,
+      "loan_amount": 0.003875896637070067,
+      "loan_term": 0.011348512590973022,
+      "credit_history": 0.21336970241465553,
+      "property_area": 0.012823857255376745
+    },
+    "HC-BN | mutual information": {
+      "gender": 0.001161681662755357,
+      "married": 0.009285639632745965,
+      "dependents": 0.0015539964524523987,
+      "education": 1.0503330311104184e-07,
+      "self_employed": 1.2878005292398377e-09,
+      "applicant_income": 2.6182397425025643e-06,
+      "coapplicant_income": 0.0012404210899422696,
+      "loan_amount": 6.052282222131699e-05,
+      "loan_term": -8.921299321765461e-17,
+      "credit_history": 0.2137676606088002,
+      "property_area": -3.28404970277325e-16
+    },
+    "Expert-BN | permutation": {
+      "gender": 0.0,
+      "married": -0.005565015479876201,
+      "dependents": 0.0,
+      "education": -0.0010681114551084115,
+      "self_employed": 0.0,
+      "applicant_income": 0.008289473684210468,
+      "coapplicant_income": -0.0332275541795666,
+      "loan_amount": -0.022205882352941242,
+      "loan_term": -0.02351393188854493,
+      "credit_history": 0.20231424148606808,
+      "property_area": 0.028204334365325028
+    },
+    "HC-BN | permutation": {
+      "gender": 0.0,
+      "married": -0.00939628482972138,
+      "dependents": 0.0,
+      "education": 0.0,
+      "self_employed": 0.0,
+      "applicant_income": 0.0,
+      "coapplicant_income": 0.0,
+      "loan_amount": 0.0,
+      "loan_term": 0.0,
+      "credit_history": 0.20412538699690405,
+      "property_area": 0.0
+    },
+    "LogReg | permutation": {
+      "gender": -0.0012383900928792878,
+      "married": -4.64396284829971e-05,
+      "dependents": -1.547987616099533e-05,
+      "education": 0.0014241486068110932,
+      "self_employed": -0.0006965944272445846,
+      "applicant_income": -1.5479876161017536e-05,
+      "coapplicant_income": -0.004907120743034105,
+      "loan_amount": 0.03142414860681113,
+      "loan_term": 0.0037770897832817008,
+      "credit_history": 0.19080495356037147,
+      "property_area": 0.04687306501547982
+    },
+    "MLP | permutation": {
+      "gender": 0.0005572755417956876,
+      "married": 0.0012306501547988235,
+      "dependents": 0.0016408668730650555,
+      "education": 0.004117647058823587,
+      "self_employed": -0.000448916408668687,
+      "applicant_income": 0.010851393188854535,
+      "coapplicant_income": -0.023266253869968983,
+      "loan_amount": 0.01919504643962852,
+      "loan_term": 0.004349845201238439,
+      "credit_history": 0.21018575851393195,
+      "property_area": 0.02246130030959756
+    },
+    "Expert-BN | mean |SHAP|": {
+      "gender": 0.0,
+      "married": 0.1793017028486946,
+      "dependents": 0.0,
+      "education": 0.13186187374142155,
+      "self_employed": 0.0,
+      "applicant_income": 0.16049684540745637,
+      "coapplicant_income": 0.2736563940536167,
+      "loan_amount": 0.29551540798596126,
+      "loan_term": 0.1851383503308488,
+      "credit_history": 0.8730070490320719,
+      "property_area": 0.2957610174761308
+    },
+    "MLP | mean |SHAP|": {
+      "gender": 0.016005488004416316,
+      "married": 0.308867857018681,
+      "dependents": 0.1575032258098216,
+      "education": 0.1508781254489136,
+      "self_employed": 0.1038320747327706,
+      "applicant_income": 0.11787517902014169,
+      "coapplicant_income": 0.22860970954069137,
+      "loan_amount": 0.17240692942838917,
+      "loan_term": 0.0477673284963766,
+      "credit_history": 0.8203690935879279,
+      "property_area": 0.32508325246636066
+    },
+    "LogReg | mean |SHAP|": {
+      "gender": 0.057817398214205604,
+      "married": 0.26955746191919755,
+      "dependents": 0.14368865556141186,
+      "education": 0.12540429301032266,
+      "self_employed": 0.010663382177973905,
+      "applicant_income": 0.14033171595813868,
+      "coapplicant_income": 0.2869877045986532,
+      "loan_amount": 0.16759513980608162,
+      "loan_term": 0.021803373043606876,
+      "credit_history": 0.7597233906724041,
+      "property_area": 0.2902136116845558
+    },
+    "Expert-BN | mean |evidence impact|": {
+      "gender": 0.0,
+      "married": 0.11017780905810227,
+      "dependents": 0.0,
+      "education": 0.13878596900671833,
+      "self_employed": 0.0,
+      "applicant_income": 0.24585673108475517,
+      "coapplicant_income": 0.2939339512758823,
+      "loan_amount": 0.3865107176517296,
+      "loan_term": 0.2677164499438065,
+      "credit_history": 0.8980479320711842,
+      "property_area": 0.29299150548838043
+    }
+  },
+  "rank_corr": {
+    "Expert-BN | mutual information": {
+      "Expert-BN | mutual information": 1.0,
+      "HC-BN | mutual information": 0.21818181818181823,
+      "Expert-BN | permutation": -0.11009637651263608,
+      "HC-BN | permutation": 0.26967994498529685,
+      "LogReg | permutation": 0.4272727272727273,
+      "MLP | permutation": 0.33636363636363636,
+      "Expert-BN | mean |SHAP|": 0.8073734277593312,
+      "MLP | mean |SHAP|": 0.7000000000000001,
+      "LogReg | mean |SHAP|": 0.7272727272727273,
+      "Expert-BN | mean |evidence impact|": 0.7248011453748541
+    },
+    "HC-BN | mutual information": {
+      "Expert-BN | mutual information": 0.21818181818181823,
+      "HC-BN | mutual information": 1.0,
+      "Expert-BN | permutation": 0.02752409412815902,
+      "HC-BN | permutation": 0.06741998624632421,
+      "LogReg | permutation": -0.15454545454545454,
+      "MLP | permutation": -0.11818181818181818,
+      "Expert-BN | mean |SHAP|": 0.05504818825631804,
+      "MLP | mean |SHAP|": 0.4090909090909091,
+      "LogReg | mean |SHAP|": 0.4727272727272727,
+      "Expert-BN | mean |evidence impact|": 0.0642228862990377
+    },
+    "Expert-BN | permutation": {
+      "Expert-BN | mutual information": -0.11009637651263607,
+      "HC-BN | mutual information": 0.027524094128159017,
+      "Expert-BN | permutation": 1.0,
+      "HC-BN | permutation": 0.47628967220784013,
+      "LogReg | permutation": 0.3853373177942262,
+      "MLP | permutation": 0.5046083923495819,
+      "Expert-BN | mean |SHAP|": 0.04629629629629629,
+      "MLP | mean |SHAP|": 0.22936745106799178,
+      "LogReg | mean |SHAP|": 0.23854214911071148,
+      "Expert-BN | mean |evidence impact|": -0.04629629629629629
+    },
+    "HC-BN | permutation": {
+      "Expert-BN | mutual information": 0.26967994498529685,
+      "HC-BN | mutual information": 0.06741998624632421,
+      "Expert-BN | permutation": 0.47628967220784013,
+      "HC-BN | permutation": 1.0,
+      "LogReg | permutation": 0.47193990372426947,
+      "MLP | permutation": 0.47193990372426947,
+      "Expert-BN | mean |SHAP|": 0.34020690871988585,
+      "MLP | mean |SHAP|": 0.13483997249264842,
+      "LogReg | mean |SHAP|": 0.20225995873897262,
+      "Expert-BN | mean |evidence impact|": 0.47628967220784013
+    },
+    "LogReg | permutation": {
+      "Expert-BN | mutual information": 0.4272727272727273,
+      "HC-BN | mutual information": -0.15454545454545454,
+      "Expert-BN | permutation": 0.3853373177942262,
+      "HC-BN | permutation": 0.4719399037242694,
+      "LogReg | permutation": 1.0,
+      "MLP | permutation": 0.9363636363636365,
+      "Expert-BN | mean |SHAP|": 0.6330541649476574,
+      "MLP | mean |SHAP|": 0.45454545454545453,
+      "LogReg | mean |SHAP|": 0.39090909090909093,
+      "Expert-BN | mean |evidence impact|": 0.5780059766913394
+    },
+    "MLP | permutation": {
+      "Expert-BN | mutual information": 0.33636363636363636,
+      "HC-BN | mutual information": -0.11818181818181818,
+      "Expert-BN | permutation": 0.5046083923495819,
+      "HC-BN | permutation": 0.4719399037242694,
+      "LogReg | permutation": 0.9363636363636365,
+      "MLP | permutation": 1.0,
+      "Expert-BN | mean |SHAP|": 0.6514035610330967,
+      "MLP | mean |SHAP|": 0.4272727272727273,
+      "LogReg | mean |SHAP|": 0.43636363636363645,
+      "Expert-BN | mean |evidence impact|": 0.6147047688622179
+    },
+    "Expert-BN | mean |SHAP|": {
+      "Expert-BN | mutual information": 0.8073734277593311,
+      "HC-BN | mutual information": 0.055048188256318034,
+      "Expert-BN | permutation": 0.04629629629629629,
+      "HC-BN | permutation": 0.34020690871988585,
+      "LogReg | permutation": 0.6330541649476574,
+      "MLP | permutation": 0.6514035610330966,
+      "Expert-BN | mean |SHAP|": 1.0,
+      "MLP | mean |SHAP|": 0.7339758434175736,
+      "LogReg | mean |SHAP|": 0.7614999375457329,
+      "Expert-BN | mean |evidence impact|": 0.9444444444444444
+    },
+    "MLP | mean |SHAP|": {
+      "Expert-BN | mutual information": 0.7000000000000001,
+      "HC-BN | mutual information": 0.4090909090909091,
+      "Expert-BN | permutation": 0.22936745106799178,
+      "HC-BN | permutation": 0.13483997249264842,
+      "LogReg | permutation": 0.45454545454545453,
+      "MLP | permutation": 0.4272727272727273,
+      "Expert-BN | mean |SHAP|": 0.7339758434175737,
+      "MLP | mean |SHAP|": 1.0,
+      "LogReg | mean |SHAP|": 0.9454545454545454,
+      "Expert-BN | mean |evidence impact|": 0.6055300708194984
+    },
+    "LogReg | mean |SHAP|": {
+      "Expert-BN | mutual information": 0.7272727272727273,
+      "HC-BN | mutual information": 0.4727272727272727,
+      "Expert-BN | permutation": 0.23854214911071145,
+      "HC-BN | permutation": 0.20225995873897262,
+      "LogReg | permutation": 0.39090909090909093,
+      "MLP | permutation": 0.43636363636363645,
+      "Expert-BN | mean |SHAP|": 0.7614999375457328,
+      "MLP | mean |SHAP|": 0.9454545454545454,
+      "LogReg | mean |SHAP|": 1.0,
+      "Expert-BN | mean |evidence impact|": 0.6605782590758164
+    },
+    "Expert-BN | mean |evidence impact|": {
+      "Expert-BN | mutual information": 0.7248011453748541,
+      "HC-BN | mutual information": 0.0642228862990377,
+      "Expert-BN | permutation": -0.04629629629629629,
+      "HC-BN | permutation": 0.47628967220784013,
+      "LogReg | permutation": 0.5780059766913394,
+      "MLP | permutation": 0.614704768862218,
+      "Expert-BN | mean |SHAP|": 0.9444444444444444,
+      "MLP | mean |SHAP|": 0.6055300708194984,
+      "LogReg | mean |SHAP|": 0.6605782590758164,
+      "Expert-BN | mean |evidence impact|": 1.0
+    }
+  },
+  "top5_overlap": {
+    "Expert-BN | mutual information": {
+      "Expert-BN | mutual information": 1.0,
+      "HC-BN | mutual information": 0.6,
+      "Expert-BN | permutation": 0.4,
+      "HC-BN | permutation": 0.2,
+      "LogReg | permutation": 0.6,
+      "MLP | permutation": 0.6,
+      "Expert-BN | mean |SHAP|": 0.8,
+      "MLP | mean |SHAP|": 0.8,
+      "LogReg | mean |SHAP|": 0.8,
+      "Expert-BN | mean |evidence impact|": 0.8
+    },
+    "HC-BN | mutual information": {
+      "Expert-BN | mutual information": 0.6,
+      "HC-BN | mutual information": 1.0,
+      "Expert-BN | permutation": 0.6,
+      "HC-BN | permutation": 0.6,
+      "LogReg | permutation": 0.2,
+      "MLP | permutation": 0.2,
+      "Expert-BN | mean |SHAP|": 0.4,
+      "MLP | mean |SHAP|": 0.6,
+      "LogReg | mean |SHAP|": 0.6,
+      "Expert-BN | mean |evidence impact|": 0.4
+    },
+    "Expert-BN | permutation": {
+      "Expert-BN | mutual information": 0.4,
+      "HC-BN | mutual information": 0.6,
+      "Expert-BN | permutation": 1.0,
+      "HC-BN | permutation": 0.6,
+      "LogReg | permutation": 0.4,
+      "MLP | permutation": 0.6,
+      "Expert-BN | mean |SHAP|": 0.4,
+      "MLP | mean |SHAP|": 0.4,
+      "LogReg | mean |SHAP|": 0.4,
+      "Expert-BN | mean |evidence impact|": 0.4
+    },
+    "HC-BN | permutation": {
+      "Expert-BN | mutual information": 0.2,
+      "HC-BN | mutual information": 0.6,
+      "Expert-BN | permutation": 0.6,
+      "HC-BN | permutation": 1.0,
+      "LogReg | permutation": 0.4,
+      "MLP | permutation": 0.2,
+      "Expert-BN | mean |SHAP|": 0.2,
+      "MLP | mean |SHAP|": 0.2,
+      "LogReg | mean |SHAP|": 0.2,
+      "Expert-BN | mean |evidence impact|": 0.2
+    },
+    "LogReg | permutation": {
+      "Expert-BN | mutual information": 0.6,
+      "HC-BN | mutual information": 0.2,
+      "Expert-BN | permutation": 0.4,
+      "HC-BN | permutation": 0.4,
+      "LogReg | permutation": 1.0,
+      "MLP | permutation": 0.8,
+      "Expert-BN | mean |SHAP|": 0.8,
+      "MLP | mean |SHAP|": 0.6,
+      "LogReg | mean |SHAP|": 0.6,
+      "Expert-BN | mean |evidence impact|": 0.8
+    },
+    "MLP | permutation": {
+      "Expert-BN | mutual information": 0.6,
+      "HC-BN | mutual information": 0.2,
+      "Expert-BN | permutation": 0.6,
+      "HC-BN | permutation": 0.2,
+      "LogReg | permutation": 0.8,
+      "MLP | permutation": 1.0,
+      "Expert-BN | mean |SHAP|": 0.8,
+      "MLP | mean |SHAP|": 0.6,
+      "LogReg | mean |SHAP|": 0.6,
+      "Expert-BN | mean |evidence impact|": 0.8
+    },
+    "Expert-BN | mean |SHAP|": {
+      "Expert-BN | mutual information": 0.8,
+      "HC-BN | mutual information": 0.4,
+      "Expert-BN | permutation": 0.4,
+      "HC-BN | permutation": 0.2,
+      "LogReg | permutation": 0.8,
+      "MLP | permutation": 0.8,
+      "Expert-BN | mean |SHAP|": 1.0,
+      "MLP | mean |SHAP|": 0.8,
+      "LogReg | mean |SHAP|": 0.8,
+      "Expert-BN | mean |evidence impact|": 1.0
+    },
+    "MLP | mean |SHAP|": {
+      "Expert-BN | mutual information": 0.8,
+      "HC-BN | mutual information": 0.6,
+      "Expert-BN | permutation": 0.4,
+      "HC-BN | permutation": 0.2,
+      "LogReg | permutation": 0.6,
+      "MLP | permutation": 0.6,
+      "Expert-BN | mean |SHAP|": 0.8,
+      "MLP | mean |SHAP|": 1.0,
+      "LogReg | mean |SHAP|": 1.0,
+      "Expert-BN | mean |evidence impact|": 0.8
+    },
+    "LogReg | mean |SHAP|": {
+      "Expert-BN | mutual information": 0.8,
+      "HC-BN | mutual information": 0.6,
+      "Expert-BN | permutation": 0.4,
+      "HC-BN | permutation": 0.2,
+      "LogReg | permutation": 0.6,
+      "MLP | permutation": 0.6,
+      "Expert-BN | mean |SHAP|": 0.8,
+      "MLP | mean |SHAP|": 1.0,
+      "LogReg | mean |SHAP|": 1.0,
+      "Expert-BN | mean |evidence impact|": 0.8
+    },
+    "Expert-BN | mean |evidence impact|": {
+      "Expert-BN | mutual information": 0.8,
+      "HC-BN | mutual information": 0.4,
+      "Expert-BN | permutation": 0.4,
+      "HC-BN | permutation": 0.2,
+      "LogReg | permutation": 0.8,
+      "MLP | permutation": 0.8,
+      "Expert-BN | mean |SHAP|": 1.0,
+      "MLP | mean |SHAP|": 0.8,
+      "LogReg | mean |SHAP|": 0.8,
+      "Expert-BN | mean |evidence impact|": 1.0
+    }
+  },
+  "cases": {
+    "A (agreed rejection)": {
+      "index_in_test": 37,
+      "true_label": "rejected",
+      "attributes": {
+        "gender": "male",
+        "married": "yes",
+        "dependents": "0",
+        "education": "not_graduate",
+        "self_employed": "yes",
+        "applicant_income": 2609.0,
+        "coapplicant_income": 3449.0,
+        "loan_amount": 165.0,
+        "loan_term": 180.0,
+        "credit_history": "poor",
+        "property_area": "rural"
+      },
+      "p_rejected": {
+        "Expert-BN": 0.9687978218712056,
+        "HC-BN": 0.8963723782101549,
+        "LogReg": 0.8930076195752752,
+        "MLP": 0.9738725145272926
+      },
+      "bn_impact": {
+        "gender": 0.0,
+        "married": -0.045518630902433355,
+        "dependents": 0.0,
+        "education": 0.32720249899327225,
+        "self_employed": 0.0,
+        "applicant_income": -0.21716584258695804,
+        "coapplicant_income": 0.30906372823886796,
+        "loan_amount": 0.07814330070518016,
+        "loan_term": 0.8174317272221341,
+        "credit_history": 3.1148251854111213,
+        "property_area": 0.2919542636180701
+      },
+      "bn_shap": {
+        "gender": 0.0,
+        "married": -0.09591810472595366,
+        "dependents": 0.0,
+        "education": 0.33798298124151904,
+        "self_employed": 0.0,
+        "applicant_income": -0.10333778437454914,
+        "coapplicant_income": 0.22117763222247672,
+        "loan_amount": 0.06460837450323839,
+        "loan_term": 0.39449471404249425,
+        "credit_history": 3.1708257056622333,
+        "property_area": 0.31466426191762187
+      },
+      "mlp_shap": {
+        "gender": 0.012781399970900909,
+        "married": -0.2158590213748489,
+        "dependents": -0.0896134708949188,
+        "education": 0.4838915761849556,
+        "self_employed": 0.5226911079311322,
+        "applicant_income": 0.2865040151168673,
+        "coapplicant_income": -0.3153192013603103,
+        "loan_amount": 0.07155668030112447,
+        "loan_term": 0.16353963870158247,
+        "credit_history": 3.20201713458714,
+        "property_area": 0.4107612231978563
+      }
+    },
+    "B (agreed approval)": {
+      "index_in_test": 68,
+      "true_label": "approved",
+      "attributes": {
+        "gender": "male",
+        "married": "yes",
+        "dependents": "2",
+        "education": "graduate",
+        "self_employed": "no",
+        "applicant_income": 2708.0,
+        "coapplicant_income": 1167.0,
+        "loan_amount": 97.0,
+        "loan_term": 360.0,
+        "credit_history": "good",
+        "property_area": "semiurban"
+      },
+      "p_rejected": {
+        "Expert-BN": 0.06244794417242707,
+        "HC-BN": 0.17749196447229443,
+        "LogReg": 0.08751206260841932,
+        "MLP": 0.05333116504362729
+      },
+      "bn_impact": {
+        "gender": 0.0,
+        "married": -0.021083945637831558,
+        "dependents": 0.0,
+        "education": -0.13724382986038863,
+        "self_employed": 0.0,
+        "applicant_income": -0.08103147767479424,
+        "coapplicant_income": -0.5442948131957968,
+        "loan_amount": -0.022022801597664454,
+        "loan_term": -0.18500911056997005,
+        "credit_history": -0.5761597429431968,
+        "property_area": -0.3943106731099286
+      },
+      "bn_shap": {
+        "gender": 0.0,
+        "married": -0.3660521939327417,
+        "dependents": 0.0,
+        "education": -0.07927995856282544,
+        "self_employed": 0.0,
+        "applicant_income": 0.1228387273700442,
+        "coapplicant_income": -0.36204682000540434,
+        "loan_amount": -0.1404266939335443,
+        "loan_term": -0.12328238877255271,
+        "credit_history": -0.5201592226920848,
+        "property_area": -0.3716006748103776
+      },
+      "mlp_shap": {
+        "gender": 0.007759403630493983,
+        "married": -0.3033019995422626,
+        "dependents": -0.1100228692469544,
+        "education": -0.10150915651235085,
+        "self_employed": -0.05388295002519343,
+        "applicant_income": 0.051027977106856005,
+        "coapplicant_income": -0.21729647915642633,
+        "loan_amount": -0.26079938634425404,
+        "loan_term": -0.007649559286873747,
+        "credit_history": -0.4700193954587394,
+        "property_area": -0.4960755284561775
+      }
+    },
+    "C (disagreement)": {
+      "index_in_test": 42,
+      "true_label": "approved",
+      "attributes": {
+        "gender": "male",
+        "married": "yes",
+        "dependents": "3+",
+        "education": "not_graduate",
+        "self_employed": "no",
+        "applicant_income": 2071.0,
+        "coapplicant_income": 754.0,
+        "loan_amount": 94.0,
+        "loan_term": 480.0,
+        "credit_history": "good",
+        "property_area": "semiurban"
+      },
+      "p_rejected": {
+        "Expert-BN": 0.7960109594523249,
+        "HC-BN": 0.17749196447229443,
+        "LogReg": 0.1458366157580615,
+        "MLP": 0.1204098294697631
+      },
+      "bn_impact": {
+        "gender": 0.0,
+        "married": -0.035511265012750926,
+        "dependents": 0.0,
+        "education": 0.2800191099439564,
+        "self_employed": 0.0,
+        "applicant_income": -0.05565436176372707,
+        "coapplicant_income": -0.544294813195797,
+        "loan_amount": 1.5250691603489197,
+        "loan_term": 3.4682136000021204,
+        "credit_history": -0.5761597429431973,
+        "property_area": -0.3943106731099286
+      },
+      "bn_shap": {
+        "gender": 0.0,
+        "married": -0.3660521939327415,
+        "dependents": 0.0,
+        "education": 0.337982981241519,
+        "self_employed": 0.0,
+        "applicant_income": 0.12581553494990586,
+        "coapplicant_income": -0.36204682000540334,
+        "loan_amount": 0.778560521539443,
+        "loan_term": 2.6079762987466903,
+        "credit_history": -0.5201592226920855,
+        "property_area": -0.3716006748103771
+      },
+      "mlp_shap": {
+        "gender": 0.00936277321824458,
+        "married": -0.29543103008404364,
+        "dependents": -0.28788025639175696,
+        "education": 0.24227881119336786,
+        "self_employed": -0.030726222717213876,
+        "applicant_income": 0.07495684588482207,
+        "coapplicant_income": -0.1157901530914418,
+        "loan_amount": -0.2662549707394035,
+        "loan_term": 0.3903073587054147,
+        "credit_history": -0.410761343789295,
+        "property_area": -0.38395820688644283
+      }
+    },
+    "D (largest log-odds gap)": {
+      "index_in_test": 76,
+      "true_label": "rejected",
+      "attributes": {
+        "gender": "male",
+        "married": "no",
+        "dependents": "0",
+        "education": "graduate",
+        "self_employed": "no",
+        "applicant_income": 3069.0,
+        "coapplicant_income": 0.0,
+        "loan_amount": 71.0,
+        "loan_term": 480.0,
+        "credit_history": "good",
+        "property_area": "urban"
+      },
+      "p_rejected": {
+        "Expert-BN": 0.9389600927731991,
+        "HC-BN": 0.26268193630361486,
+        "LogReg": 0.3317301830862233,
+        "MLP": 0.3433848836980048
+      },
+      "bn_impact": {
+        "gender": 0.0,
+        "married": 0.15564233112510584,
+        "dependents": 0.0,
+        "education": -0.11319984464192379,
+        "self_employed": 0.0,
+        "applicant_income": 0.0038517151815895545,
+        "coapplicant_income": 0.1409004837221577,
+        "loan_amount": 2.027039641077652,
+        "loan_term": 3.4682136000021204,
+        "credit_history": -0.576159742943199,
+        "property_area": 0.12321472103956399
+      },
+      "bn_shap": {
+        "gender": 0.0,
+        "married": 0.26016541909190255,
+        "dependents": 0.0,
+        "education": -0.0792799585628254,
+        "self_employed": 0.0,
+        "applicant_income": 0.1462476728340379,
+        "coapplicant_income": 0.1982883469547087,
+        "loan_amount": 0.8444829022391028,
+        "loan_term": 2.606504973019285,
+        "credit_history": -0.5201592226920873,
+        "property_area": 0.14592471933911647
+      },
+      "mlp_shap": {
+        "gender": 0.01564933165229752,
+        "married": 0.411873195659845,
+        "dependents": -0.028957047342490567,
+        "education": -0.08257203456132103,
+        "self_employed": -0.04225649878982195,
+        "applicant_income": 0.0322903520888392,
+        "coapplicant_income": 0.22557351880839488,
+        "loan_amount": -0.38011557836301624,
+        "loan_term": 0.2788829560009007,
+        "credit_history": -0.39087073398038336,
+        "property_area": 0.22691495924790678
+      }
+    }
+  },
+  "diagnostic_queries": {
+    "prior P(rejected)": 0.3155241935483871,
+    "P(rejected | poor credit history)": 0.9121687181460599,
+    "P(rejected | good credit history)": 0.20577594424403278,
+    "P(rejected | good history, semiurban, married)": 0.12601972263098188,
+    "P(rejected | large loan, low income)": 0.5304990443668741,
+    "MAP(history, area, married | rejected)": {
+      "credit_history": "good",
+      "married": "yes",
+      "property_area": "urban"
+    },
+    "MAP(history, area, married | approved)": {
+      "credit_history": "good",
+      "married": "yes",
+      "property_area": "semiurban"
+    },
+    "MAP(history, area, married | rejected, large loan, low income)": {
+      "credit_history": "good",
+      "married": "yes",
+      "property_area": "urban"
+    },
+    "P(credit history | rejected)": {
+      "good": 0.5508474576271186,
+      "poor": 0.4491525423728814
+    },
+    "P(credit history | approved)": {
+      "good": 0.9800637958532695,
+      "poor": 0.019936204146730464
+    },
+    "P(rejected | married, male)": 0.27564875928307875,
+    "P(rejected | married, female)": 0.27564875928307875,
+    "P(rejected | male)": 0.30630182260342487,
+    "P(rejected | female)": 0.35364662295785393
+  },
+  "expert_markov_blanket": [
+    "applicant_income",
+    "coapplicant_income",
+    "credit_history",
+    "education",
+    "loan_amount",
+    "loan_term",
+    "married",
+    "property_area"
+  ],
+  "hc_edges_full_split": [
+    [
+      "married",
+      "gender"
+    ],
+    [
+      "married",
+      "coapplicant_income"
+    ],
+    [
+      "married",
+      "status"
+    ],
+    [
+      "dependents",
+      "married"
+    ],
+    [
+      "applicant_income",
+      "self_employed"
+    ],
+    [
+      "coapplicant_income",
+      "loan_amount"
+    ],
+    [
+      "loan_amount",
+      "applicant_income"
+    ],
+    [
+      "loan_amount",
+      "education"
+    ],
+    [
+      "status",
+      "credit_history"
+    ]
+  ],
+  "test_auc": {
+    "Expert-BN": 0.6907120743034055,
+    "HC-BN": 0.7147058823529412,
+    "LogReg": 0.753250773993808,
+    "MLP": 0.73343653250774
+  }
+}

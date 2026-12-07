@@ -1,0 +1,15 @@
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{3}{c}{AUC} & \multicolumn{2}{c}{Cost} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Model & complete ($n$=480) & incomplete ($n$=134) & $\Delta$ & complete & incomplete \\
+\midrule
+Expert-BN & 0.759 & 0.774 & +0.015 & 0.635 & 0.649 \\
+HC-BN & 0.707 & 0.760 & +0.053 & 0.680 & 0.664 \\
+NB-BN & 0.771 & 0.774 & +0.003 & 0.650 & 0.647 \\
+TAN-BN & 0.732 & 0.751 & +0.019 & 0.688 & 0.652 \\
+\midrule
+LogReg & 0.758 & 0.750 & -0.008 & 0.649 & 0.674 \\
+MLP & 0.763 & 0.736 & -0.027 & 0.627 & 0.729 \\
+\bottomrule
+\end{tabular}

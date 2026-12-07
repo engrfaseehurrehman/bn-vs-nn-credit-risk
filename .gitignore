@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------- Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------------- secrets / local settings
+.env
+.env.*
+
+# ---------------------------------------------------------------- editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------- LaTeX build artefacts
+# (report/main.pdf itself is a deliverable and IS tracked)
+report/*.aux
+report/*.log
+report/*.out
+report/*.bbl
+report/*.blg
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+
+# ---------------------------------------------------------------- Office lock files
+~$*
+
+# ---------------------------------------------------------------- course material
+# The course's project guidelines are the professor's material, not part of this repo.
+3_Projects.pdf
+Project_Proposal_AI_Fundamentals_Faseeh-Ur-Rehman.pdf
+
+# Everything else is tracked on purpose: data/raw/loan_prediction.csv (small, needed to
+# reproduce), results/ and figures/ (the numbers behind the report), report/main.pdf and
+# presentation/slides.* (the deliverables).

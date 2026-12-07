@@ -1,0 +1,33 @@
+{
+  "hc_edge_frequency": {
+    "dependents--married": 1.0,
+    "gender--married": 1.0,
+    "coapplicant_income--married": 1.0,
+    "applicant_income--loan_amount": 1.0,
+    "applicant_income--self_employed": 1.0,
+    "credit_history--status": 1.0,
+    "coapplicant_income--loan_amount": 0.4,
+    "applicant_income--coapplicant_income": 0.3333333333333333,
+    "property_area--status": 0.26666666666666666,
+    "education--loan_amount": 0.26666666666666666,
+    "married--status": 0.2,
+    "coapplicant_income--education": 0.13333333333333333,
+    "applicant_income--education": 0.06666666666666667,
+    "loan_amount--married": 0.06666666666666667,
+    "loan_term--married": 0.06666666666666667
+  },
+  "mlp_selected_params": {
+    "{\"clf__l2\": 0.001, \"clf__n_hidden\": 16}": 4,
+    "{\"clf__l2\": 0.001, \"clf__n_hidden\": 4}": 3,
+    "{\"clf__l2\": 0.01, \"clf__n_hidden\": 16}": 4,
+    "{\"clf__l2\": 0.001, \"clf__n_hidden\": 8}": 1,
+    "{\"clf__l2\": 0.01, \"clf__n_hidden\": 8}": 1,
+    "{\"clf__l2\": 0.01, \"clf__n_hidden\": 4}": 2
+  },
+  "lr_selected_params": {
+    "{\"clf__C\": 0.3}": 11,
+    "{\"clf__C\": 1.0}": 4
+  },
+  "n_train": 491,
+  "n_test": 122
+}

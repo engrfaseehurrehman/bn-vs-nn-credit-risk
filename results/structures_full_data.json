@@ -1,0 +1,302 @@
+{
+  "Expert-BN": {
+    "edges": [
+      [
+        "married",
+        "gender"
+      ],
+      [
+        "married",
+        "dependents"
+      ],
+      [
+        "married",
+        "coapplicant_income"
+      ],
+      [
+        "education",
+        "applicant_income"
+      ],
+      [
+        "self_employed",
+        "applicant_income"
+      ],
+      [
+        "applicant_income",
+        "loan_amount"
+      ],
+      [
+        "loan_amount",
+        "loan_term"
+      ],
+      [
+        "status",
+        "credit_history"
+      ],
+      [
+        "status",
+        "property_area"
+      ],
+      [
+        "status",
+        "married"
+      ],
+      [
+        "status",
+        "education"
+      ],
+      [
+        "status",
+        "coapplicant_income"
+      ],
+      [
+        "status",
+        "loan_amount"
+      ],
+      [
+        "status",
+        "loan_term"
+      ]
+    ],
+    "markov_blanket": [
+      "applicant_income",
+      "coapplicant_income",
+      "credit_history",
+      "education",
+      "loan_amount",
+      "loan_term",
+      "married",
+      "property_area"
+    ],
+    "n_params": 84.0,
+    "timings": {
+      "structure": 1.7999991541728377e-06,
+      "parameters": 0.041178399998898385,
+      "total": 0.04118019999805256
+    }
+  },
+  "HC-BN": {
+    "edges": [
+      [
+        "married",
+        "gender"
+      ],
+      [
+        "married",
+        "coapplicant_income"
+      ],
+      [
+        "dependents",
+        "married"
+      ],
+      [
+        "applicant_income",
+        "self_employed"
+      ],
+      [
+        "coapplicant_income",
+        "loan_amount"
+      ],
+      [
+        "loan_amount",
+        "applicant_income"
+      ],
+      [
+        "loan_amount",
+        "education"
+      ],
+      [
+        "credit_history",
+        "status"
+      ],
+      [
+        "status",
+        "property_area"
+      ]
+    ],
+    "markov_blanket": [
+      "credit_history",
+      "property_area"
+    ],
+    "n_params": 56.0,
+    "timings": {
+      "structure": 0.36516630000187433,
+      "parameters": 0.04125009999916074,
+      "total": 0.40641640000103507
+    }
+  },
+  "NB-BN": {
+    "edges": [
+      [
+        "status",
+        "gender"
+      ],
+      [
+        "status",
+        "married"
+      ],
+      [
+        "status",
+        "dependents"
+      ],
+      [
+        "status",
+        "education"
+      ],
+      [
+        "status",
+        "self_employed"
+      ],
+      [
+        "status",
+        "applicant_income"
+      ],
+      [
+        "status",
+        "coapplicant_income"
+      ],
+      [
+        "status",
+        "loan_amount"
+      ],
+      [
+        "status",
+        "loan_term"
+      ],
+      [
+        "status",
+        "credit_history"
+      ],
+      [
+        "status",
+        "property_area"
+      ]
+    ],
+    "markov_blanket": [
+      "applicant_income",
+      "coapplicant_income",
+      "credit_history",
+      "dependents",
+      "education",
+      "gender",
+      "loan_amount",
+      "loan_term",
+      "married",
+      "property_area",
+      "self_employed"
+    ],
+    "n_params": 43.0,
+    "timings": {
+      "structure": 3.4000004234258085e-06,
+      "parameters": 0.04780409999875701,
+      "total": 0.047807499999180436
+    }
+  },
+  "TAN-BN": {
+    "edges": [
+      [
+        "married",
+        "dependents"
+      ],
+      [
+        "married",
+        "gender"
+      ],
+      [
+        "applicant_income",
+        "coapplicant_income"
+      ],
+      [
+        "applicant_income",
+        "self_employed"
+      ],
+      [
+        "applicant_income",
+        "loan_term"
+      ],
+      [
+        "coapplicant_income",
+        "married"
+      ],
+      [
+        "loan_amount",
+        "applicant_income"
+      ],
+      [
+        "loan_amount",
+        "education"
+      ],
+      [
+        "loan_amount",
+        "property_area"
+      ],
+      [
+        "credit_history",
+        "loan_amount"
+      ],
+      [
+        "status",
+        "gender"
+      ],
+      [
+        "status",
+        "married"
+      ],
+      [
+        "status",
+        "dependents"
+      ],
+      [
+        "status",
+        "education"
+      ],
+      [
+        "status",
+        "self_employed"
+      ],
+      [
+        "status",
+        "applicant_income"
+      ],
+      [
+        "status",
+        "coapplicant_income"
+      ],
+      [
+        "status",
+        "loan_amount"
+      ],
+      [
+        "status",
+        "loan_term"
+      ],
+      [
+        "status",
+        "credit_history"
+      ],
+      [
+        "status",
+        "property_area"
+      ]
+    ],
+    "markov_blanket": [
+      "applicant_income",
+      "coapplicant_income",
+      "credit_history",
+      "dependents",
+      "education",
+      "gender",
+      "loan_amount",
+      "loan_term",
+      "married",
+      "property_area",
+      "self_employed"
+    ],
+    "n_params": 135.0,
+    "timings": {
+      "structure": 0.31695209999816143,
+      "parameters": 0.05511250000199652,
+      "total": 0.37206460000015795
+    }
+  }
+}
