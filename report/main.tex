@@ -49,9 +49,9 @@ A Comparative Study of Interpretability and Performance}
 
 \begin{abstract}
 When a bank decides whether to approve a loan, the decision should be both accurate and
-explainable. In this project we compare two approaches: \emph{Bayesian networks} (BNs), which
+explainable. In this project I compare two approaches: \emph{Bayesian networks} (BNs), which
 represent relationships between variables as a graph and reason with probabilities, and a
-\emph{neural network} (MLP) that we implement from scratch. We use the Loan Prediction dataset
+\emph{neural network} (MLP) that I implement from scratch. I use the Loan Prediction dataset
 (614 applications, 11 attributes, with missing values) and an assumed 5:1 cost for wrong
 decisions. Four BN structures -- hand-designed, Hill Climbing + BIC, naive Bayes and TAN --
 are compared with the MLP and logistic regression on identical cross-validation splits.
@@ -66,16 +66,25 @@ uncertainty gracefully, while the imputing MLP becomes much more costly.
 %=====================================================================
 Banks use statistical models to decide who gets a loan. At the same time, regulators
 increasingly require that these decisions can be explained to the applicant. This creates a
-challenge: neural networks often predict well, but they are ``black boxes'' -- we cannot
-directly see how they reach a decision \cite{rudin2019stop}. Bayesian networks
-\cite{pearl1988probabilistic} take a different approach: they encode the probabilistic
-relationships between variables in a directed graph. They can answer probability queries by
-inference and handle missing information naturally (by marginalisation), but they may be less
-accurate.
+challenge: neural networks often predict well, but they are ``black boxes'' -- it is hard to
+see how they reach a decision \cite{rudin2019stop}. Bayesian networks
+\cite{pearl1988probabilistic} take a different approach: they store the probabilistic
+relationships between variables in a directed graph. They can answer probability queries
+through inference and handle missing information naturally (by marginalisation), but they may
+be less accurate.
 
-This project puts both approaches side by side on a loan-approval problem. We use a dataset
-where every attribute (income, credit history, loan amount, etc.)\ is easy to understand, so
-that we can inspect and compare the explanations directly. We ask three research questions:
+In this project I put both approaches side by side on a loan-approval problem. I use the Loan
+Prediction dataset \cite{av2016loan}, where every attribute (income, credit history, loan
+amount, etc.)\ is easy to understand, so that I can inspect and compare the explanations
+directly. My original plan was to use the Statlog German Credit dataset
+\cite{hofmann1994german}, but I switched to Loan Prediction for three reasons: (1) it has
+real missing values (22\% of the rows), which lets me test how the models deal with incomplete
+information; (2) all the attributes have clear, everyday meanings, which makes the
+explanations easier to check by hand; and (3) it is small enough (614 rows) that exact
+Bayesian inference stays fast and I can inspect individual probability-table entries. I still
+borrow the 5:1 cost matrix from the Statlog benchmark.
+
+I ask three research questions:
 \begin{itemize}
 \item \rqtag{1} -- \emph{Performance}: how do BNs compare with an MLP in accuracy, AUC,
   cost and calibration?
@@ -84,11 +93,11 @@ that we can inspect and compare the explanations directly. We ask three research
 \item \rqtag{3} -- \emph{Data efficiency and missing data}: how do the models behave with
   fewer training examples or when some attributes are unavailable?
 \end{itemize}
-\textbf{Contributions.} (i) A reproducible comparison of four BN structures, an MLP and
-logistic regression on identical splits, with cost-sensitive decisions and significance tests;
-(ii) a structure and prior-strength ablation; (iii) exact vs.\ approximate inference with
-three samplers implemented from scratch; (iv) an agreement analysis between BN explanations
-and SHAP; (v) data-efficiency and missing-attribute experiments.
+\textbf{Contributions.} (i) I compare four BN structures, an MLP and logistic regression on
+identical splits, with cost-sensitive decisions and significance tests; (ii) I run a structure
+and prior-strength ablation; (iii) I implement three approximate-inference samplers from
+scratch and compare them with exact Variable Elimination; (iv) I check whether BN
+explanations agree with SHAP; (v) I test data-efficiency and missing-attribute scenarios.
 
 %=====================================================================
 \section{Related work}
@@ -123,18 +132,18 @@ permutation importance \cite{breiman2001random,fisher2019all} are the standard p
 \section{Methodology}
 %=====================================================================
 \subsection{Dataset, decision rule and evaluation}
-We use the Loan Prediction dataset \cite{av2016loan}, a public practice problem with 614
+I use the Loan Prediction dataset \cite{av2016loan}, a public practice problem with 614
 home-loan applications (422 approved, 192 rejected). Each applicant is described by 11
 attributes: gender, marital status, number of dependents, education, self-employment, applicant
 and co-applicant income, loan amount, loan term, credit history (meets the lender's guidelines
 or not) and property area (urban/semi-urban/rural). 134 applications (22\%) have at least one
-missing value. We keep them: BNs marginalise the gaps, the neural models impute them. The
+missing value. I keep them: BNs marginalise the gaps, the neural models impute them. The
 positive class is \emph{rejected}.
 
-Following the Statlog credit benchmark \cite{hofmann1994german}, we assume that approving a
+Following the Statlog credit benchmark \cite{hofmann1994german}, I assume that approving a
 risky applicant costs 5 and rejecting a good one costs 1. A rational decision maker then
 predicts \emph{rejected} when $P(\text{rej}\mid\mathbf{x}) > 1/6$, the Bayes-optimal threshold
-for these costs. We use this threshold for the cost metric and report accuracy/F1 at $0.5$.
+for these costs. I use this threshold for the cost metric and report accuracy/F1 at $0.5$.
 For reference, rejecting everybody costs $0.687$ per applicant and approving everybody $1.56$.
 
 All models are trained and tested on the \emph{same} 15 splits (stratified 5-fold CV repeated
@@ -172,18 +181,17 @@ other attribute (chosen by class-conditional mutual information).
 5) \cite{heckerman1995learning}.
 
 \textbf{Inference.} Predictions are the posterior $P(\text{rejected}\mid\mathbf{e})$ computed
-by exact Variable Elimination (VE, using pgmpy \cite{ankan2015pgmpy}). We also implement
-rejection sampling, likelihood weighting and Gibbs sampling from scratch and compare their
-accuracy with VE. Missing attributes are simply summed out by VE.
+by exact Variable Elimination (VE, using pgmpy \cite{ankan2015pgmpy}). I also implement rejection sampling, likelihood weighting and Gibbs sampling from scratch and
+compare their accuracy with VE. Missing attributes are simply summed out by VE.
 
 \textbf{Explanations.} For each observed attribute, the \emph{evidence impact} measures
 how much the log-odds of rejection change when that attribute is removed from the evidence --
-computed exactly by VE. We also compute mutual information between each attribute and the
+computed exactly by VE. I also compute mutual information between each attribute and the
 decision, and MAP queries for the most probable profile of a rejected/approved applicant.
 
 \subsection{Approach B: a neural network from scratch}
-To make every step transparent, we implement the neural network ourselves in NumPy (about 100
-lines, \texttt{simple\_mlp.py}; Fig.~\ref{fig:mlp}a).
+To make every step transparent, I implement the neural network from scratch in NumPy (about
+100 lines, \texttt{simple\_mlp.py}; Fig.~\ref{fig:mlp}a).
 
 \textbf{Input.} Each applicant becomes a vector of 21 numbers: log-transformed incomes and
 loan amount (standardised), plus one-hot codes for categorical attributes. Missing values are
@@ -196,7 +204,7 @@ network learn non-linear patterns like ``large loan \emph{and} low income.''
 \textbf{Output.} A single sigmoid neuron produces $P(\text{rejected})$. Without the hidden
 layer, this reduces to logistic regression.
 
-\textbf{Training.} We minimise the cross-entropy loss (with weight-decay regularisation) by
+\textbf{Training.} I minimise the cross-entropy loss (with weight-decay regularisation) by
 gradient descent. Each epoch: (i) a forward pass computes predictions, (ii) back-propagation
 computes all gradients, (iii) weights are updated. Early stopping on 15\% held-out data
 prevents over-fitting (Fig.~\ref{fig:mlp}b). Unit tests verify the gradients against numerical
@@ -265,7 +273,7 @@ the Markov blanket of the decision (credit history in every fold, property area 
 VE answers a query in under 1\,ms (Table~\ref{tab:inference}, Fig.~\ref{fig:inference}).
 Rejection sampling keeps only 0.05\% of samples when all 11 attributes are observed; likelihood
 weighting and Gibbs sampling converge at the expected $O(1/\sqrt{N})$ rate. Since exact
-inference is fast and error-free here, we use VE throughout.
+inference is fast and error-free here, I use VE throughout.
 
 \subsection{RQ2: interpretability}
 \begin{figure}[t]
